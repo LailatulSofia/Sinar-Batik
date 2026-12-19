@@ -22,22 +22,26 @@ import {
   Menu,
   Package,
   Plus,
+  ReceiptText,
   Save,
   Scissors,
   Search,
   Settings,
   ShoppingBag,
+  ShoppingCart,
   SlidersHorizontal,
   Store,
   TrendingUp,
   Truck,
   UserCheck,
   Users,
+  Wallet,
   Wifi,
   X,
 } from 'lucide-react'
 import { formatMeter, formatRupiah, getStokStatus } from '../lib/format'
 import { fetchKatalogKain } from '../lib/kasirService'
+import KasirHome from './KasirHome'
 import {
   catatKainKeluar,
   catatKainMasuk,
@@ -78,6 +82,9 @@ const MENU_ICONS = {
   log: ClipboardList,
   pengaturan: Settings,
   kasir: ShoppingBag,
+  'kasir-transaksi': ShoppingCart,
+  'kasir-daftar': ReceiptText,
+  'kasir-tutup': Wallet,
 }
 
 function SalesTrendChart({ points }) {
@@ -694,6 +701,17 @@ export default function AdminHome({
               )}
               <span>{feedback.text}</span>
             </div>
+          )}
+
+          {/* KASIR: Transaksi Baru, Daftar Transaksi, Tutup Shift */}
+          {activeRoute.startsWith('kasir-') && (
+            <KasirHome
+              user={user}
+              onLogout={onLogout}
+              embedded
+              activeRoute={activeRoute}
+              onNavigate={onNavigate}
+            />
           )}
 
           {/* BERANDA */}

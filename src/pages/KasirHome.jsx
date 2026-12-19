@@ -31,10 +31,11 @@ import StrukModal from '../components/kasir/StrukModal'
 import RiwayatHariIniModal from '../components/kasir/RiwayatHariIniModal'
 import TutupShiftModal from '../components/kasir/TutupShiftModal'
 import PesananTertahanModal from '../components/kasir/PesananTertahanModal'
+import DaftarTransaksiKasir from '../components/kasir/DaftarTransaksiKasir'
 
 const HELD_ORDERS_KEY = 'sinar_batik_held_orders_v1'
 
-export default function KasirHome({ user, onLogout, onBackToAdmin }) {
+export default function KasirHome({ user, onLogout, onBackToAdmin, embedded = false, activeRoute, onNavigate }) {
   const [kainList, setKainList] = useState([])
   const [loadingKain, setLoadingKain] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -129,6 +130,13 @@ export default function KasirHome({ user, onLogout, onBackToAdmin }) {
     fetchPengaturanTokoMap().then(setStoreSettings).catch(() => {})
     fetchPelangganAktif().then(setPelangganList).catch(() => {})
   }, [loadKain, loadRiwayat])
+
+  // Mode sidebar kasir: muat ulang riwayat setiap kali halaman Daftar Transaksi / Tutup Shift dibuka
+  useEffect(() => {
+    if (embedded && (activeRoute === 'kasir-daftar' || activeRoute === 'kasir-tutup')) {
+      loadRiwayat()
+    }
+  }, [embedded, activeRoute, loadRiwayat])
 
   const handleSyncOffline = useCallback(async () => {
     if (isOffline) return
@@ -338,7 +346,7 @@ export default function KasirHome({ user, onLogout, onBackToAdmin }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2]">
+    <div className={embedded ? '' : 'min-h-screen bg-[#FAF7F2]'}>
       {/* Banner Offline */}
       {isOffline && (
         <div
@@ -369,8 +377,28 @@ export default function KasirHome({ user, onLogout, onBackToAdmin }) {
         </div>
       )}
 
-      <div className="mx-auto max-w-[1440px] space-y-4 p-4">
+      <div className={embedded ? 'space-y-4' : 'mx-auto max-w-[1440px] space-y-4 p-4'}>
         {/* Header Kasir */}
+        {embedded ? (
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setOfflineDemo((v) => !v)}
+              className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition ${isOffline ? 'bg-[#FDE4E1] text-[#B3261E]' : 'bg-[#DCF5E5] text-[#0B6B35]'}`}
+            >
+              {isOffline ? <WifiOff className="h-4 w-4" aria-hidden="true" /> : <Wifi className="h-4 w-4" aria-hidden="true" />}
+              <span>{isOffline ? 'Offline (Demo)' : 'Online'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={loadKain}
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#D9D2C5] bg-white px-3.5 text-sm font-semibold text-[#1B263B] hover:bg-[#FAF7F2]"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <span>Segarkan Stok</span>
+            </button>
+          </div>
+        ) : (
         <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6DFD3] bg-white px-5 py-3.5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1B263B] text-[#E5C687]">
@@ -455,6 +483,7 @@ export default function KasirHome({ user, onLogout, onBackToAdmin }) {
             </button>
           </div>
         </header>
+        )}
 
         {syncMessage && (
           <div className="flex items-center gap-2 rounded-xl bg-[#DCF5E5] p-3.5 text-sm font-medium text-[#0B6B35]">
@@ -474,7 +503,7 @@ export default function KasirHome({ user, onLogout, onBackToAdmin }) {
         )}
 
         {/* Tata Letak Tablet Landscape: Katalog Kiri + Keranjang Kanan */}
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className={`grid gap-4 lg:grid-cols-12 ${embedded && activeRoute === 'kasir-daftar' ? 'hidden' : ''}`}>
           <div className="lg:col-span-7 xl:col-span-8">
             <KatalogKain
               kainList={kainList}
@@ -507,6 +536,15 @@ export default function KasirHome({ user, onLogout, onBackToAdmin }) {
             />
           </div>
         </div>
+
+        {embedded && activeRoute === 'kasir-daftar' && (
+          <DaftarTransaksiKasir
+            transactions={riwayatList}
+            loading={loadingRiwayat}
+            onRefresh={loadRiwayat}
+            onPrintReceipt={(trx) => setActiveReceipt({ ...trx, kasir_nama: user.nama })}
+          />
+        )}
       </div>
 
       {/* Modal Pilih Warna, Lot, & Input Meter */}
@@ -566,11 +604,11 @@ export default function KasirHome({ user, onLogout, onBackToAdmin }) {
       )}
 
       {/* Modal Tutup Shift */}
-      {showTutupShift && (
+      {(showTutupShift || (embedded && activeRoute === 'kasir-tutup')) && (
         <TutupShiftModal
           user={user}
           transactions={riwayatList}
-          onClose={() => setShowTutupShift(false)}
+          onClose={() => (embedded ? onNavigate('kasir-transaksi') : setShowTutupShift(false))}
           onLogout={onLogout}
         />
       )}
