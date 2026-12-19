@@ -6,3 +6,4 @@
 - Teks isi min 16 px, keterangan 14 px, tombol min 48 px, kontras WCAG AA. Status selalu warna + ikon + teks. Ikon vektor selalu disertai teks (tanpa emoji). Satu tombol utama per layar. Aksi penting wajib dialog konfirmasi. Pesan error menjelaskan cara memperbaiki.
 - Keamanan: jangan pernah memakai service_role key di frontend. Jangan commit file .env. Aktifkan Row Level Security.
 - Bekerja bertahap. Setelah tiap tahap, jalankan aplikasi dan uji sebelum lanjut. Jangan mengubah bagian yang tidak diminta.
+-login menggunakna 6 angka

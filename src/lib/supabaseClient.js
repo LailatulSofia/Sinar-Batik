@@ -20,4 +20,4 @@ export const supabase = isSupabaseConfigured
   : null
 
 export const PIN_PASSWORD_PREFIX =
-  import.meta.env.VITE_PIN_PASSWORD_PREFIX || 'SinarBatik#Pin2026!'
+  import.meta.env.VITE_PIN_PASSWORD_PREFIX || 'SinarBatikPin2026!'
